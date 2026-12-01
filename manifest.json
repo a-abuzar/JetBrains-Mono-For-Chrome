@@ -1,0 +1,62 @@
+{
+  "manifest_version": 3,
+  "name": "JetBrains Mono for Chrome",
+  "short_name": "JetBrains Mono",
+  "version": "1.0.0",
+  "description": "Replace monospace and code font families across websites with JetBrains Mono, with coding ligatures and per-site controls.",
+  "homepage_url": "https://github.com/a-abuzar/JetBrains-Mono-For-Chrome",
+  "icons": {
+    "16": "assets/icons/icon-16.png",
+    "32": "assets/icons/icon-32.png",
+    "48": "assets/icons/icon-48.png",
+    "128": "assets/icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "JetBrains Mono for Chrome",
+    "default_popup": "src/popup/popup.html",
+    "default_icon": {
+      "16": "assets/icons/icon-16.png",
+      "32": "assets/icons/icon-32.png",
+      "48": "assets/icons/icon-48.png"
+    }
+  },
+  "options_ui": {
+    "page": "src/options/options.html",
+    "open_in_tab": true
+  },
+  "background": {
+    "service_worker": "src/background/service-worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "src/shared/jbm-core.js",
+        "src/shared/storage.js",
+        "src/content/font-registry.js",
+        "src/content/style-builder.js",
+        "src/content/content.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ],
+  "permissions": [
+    "storage",
+    "activeTab"
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "assets/fonts/*.woff2"
+      ],
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ]
+    }
+  ]
+}
