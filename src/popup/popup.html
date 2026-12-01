@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JetBrains Mono for Chrome</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <rect x="2" y="2" width="20" height="20" rx="5" fill="#161C2B" stroke="#FF7849" stroke-width="1.5"/>
+            <path d="M8.5 8.5L5.5 12L8.5 15.5M15.5 8.5L18.5 12L15.5 15.5M13.2 7.5L10.8 16.5" stroke="#F1F5F9" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <div class="brand-copy">
+          <h1>JetBrains Mono</h1>
+          <span class="version-tag">MV3 · v1.0.0</span>
+        </div>
+      </div>
+
+      <label class="switch" aria-label="Enable JetBrains Mono globally">
+        <input id="global-enabled" type="checkbox" role="switch">
+        <span class="switch-track">
+          <span class="switch-thumb"></span>
+        </span>
+      </label>
+    </header>
+
+    <main class="stack">
+      <section class="card site-card" aria-label="Current website status">
+        <div class="site-meta">
+          <div class="site-row">
+            <span id="status-dot" class="status-dot" aria-hidden="true"></span>
+            <span id="site-hostname" class="site-hostname">Checking active tab…</span>
+          </div>
+          <p id="site-status-detail" class="site-detail">Reading current page configuration</p>
+        </div>
+        <button id="toggle-site-btn" class="site-action-btn" type="button" disabled>
+          Pause Site
+        </button>
+      </section>
+
+      <section class="card specimen-card" aria-label="Live font specimen">
+        <div class="specimen-head">
+          <span class="eyebrow">Live Specimen</span>
+          <span id="feature-readout" class="feature-pill">calt · liga</span>
+        </div>
+        <pre id="specimen-code" class="specimen-code"><code><span class="tok-kw">const</span> <span class="tok-fn">verify</span> <span class="tok-op">=</span> (n) <span class="tok-op">=&gt;</span> n <span class="tok-op">!==</span> <span class="tok-num">0</span> <span class="tok-op">&amp;&amp;</span> n <span class="tok-op">&gt;=</span> <span class="tok-num">10</span>;
+<span class="tok-cm">// Ligatures: -&gt; =&gt; === !== | Glyphs: 0O 1lI fry</span></code></pre>
+      </section>
+
+      <section class="card controls-card" aria-label="Quick typography controls">
+        <div class="control-row">
+          <div class="control-label">
+            <span class="control-title">Coding Ligatures</span>
+            <span class="control-hint">Join <code>-&gt;</code> <code>=&gt;</code> <code>!==</code> <code>&gt;=</code></span>
+          </div>
+          <label class="switch switch-sm" aria-label="Toggle coding ligatures">
+            <input id="opt-ligatures" type="checkbox" role="switch">
+            <span class="switch-track">
+              <span class="switch-thumb"></span>
+            </span>
+          </label>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="control-row">
+          <div class="control-label">
+            <span class="control-title">Slashed Zero</span>
+            <span class="control-hint">Distinct <code>0</code> vs uppercase <code>O</code></span>
+          </div>
+          <label class="switch switch-sm" aria-label="Toggle slashed zero">
+            <input id="opt-slashed-zero" type="checkbox" role="switch">
+            <span class="switch-track">
+              <span class="switch-thumb"></span>
+            </span>
+          </label>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="weight-block">
+          <div class="weight-head">
+            <span class="control-title">Base Weight</span>
+            <span id="weight-label" class="weight-current">Auto</span>
+          </div>
+          <div class="segmented" role="group" aria-label="Base font weight">
+            <button type="button" class="seg-btn" data-weight="auto">Auto</button>
+            <button type="button" class="seg-btn" data-weight="300">300</button>
+            <button type="button" class="seg-btn" data-weight="400">400</button>
+            <button type="button" class="seg-btn" data-weight="500">500</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <button id="open-options-btn" class="options-link" type="button">
+        <span>Workbench &amp; Site Rules</span>
+        <span aria-hidden="true">-&gt;</span>
+      </button>
+      <span id="save-toast" class="save-toast" aria-live="polite"></span>
+    </footer>
+  </div>
+
+  <script src="../shared/jbm-core.js"></script>
+  <script src="../shared/storage.js"></script>
+  <script src="../content/font-registry.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
