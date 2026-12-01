@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 
@@ -193,7 +194,7 @@ class CDPClient {
 
 async function run() {
   const port = 9333;
-  const userDataDir = path.join(ROOT, '.tmp-e2e-profile-' + Date.now());
+  const userDataDir = path.join(os.tmpdir(), 'jbm-e2e-profile-' + Date.now());
   fs.mkdirSync(userDataDir, { recursive: true });
   if (SAVE_SCREENSHOTS) fs.mkdirSync(SCREENSHOTS_DIR, { recursive: true });
 
@@ -396,7 +397,9 @@ async function run() {
   } finally {
     try { pageClient?.close(); } catch {}
     try { browserClient?.close(); } catch {}
+    const exited = new Promise((r) => chrome.once('exit', r));
     chrome.kill();
+    await Promise.race([exited, new Promise((r) => setTimeout(r, 1500))]);
     server.close();
     try { fs.rmSync(userDataDir, { recursive: true, force: true }); } catch {}
   }
