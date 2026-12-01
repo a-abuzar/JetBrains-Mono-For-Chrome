@@ -1,0 +1,28 @@
+{
+  "name": "jetbrains-mono-for-chrome",
+  "version": "1.0.0",
+  "description": "Manifest V3 Chrome extension that replaces monospace and code font families across web pages with JetBrains Mono.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/a-abuzar/JetBrains-Mono-For-Chrome.git"
+  },
+  "scripts": {
+    "test": "node --test tests/config.test.mjs tests/style-builder.test.mjs",
+    "test:e2e": "node tests/e2e-chrome.test.mjs",
+    "validate": "node scripts/validate-manifest.mjs",
+    "build": "node scripts/build.mjs",
+    "assets": "python scripts/generate-assets.py"
+  },
+  "keywords": [
+    "chrome-extension",
+    "manifest-v3",
+    "jetbrains-mono",
+    "monospace",
+    "typography",
+    "developer-tools"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
