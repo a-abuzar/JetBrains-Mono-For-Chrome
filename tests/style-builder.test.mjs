@@ -28,6 +28,12 @@ test('buildExtensionStylesheet applies document vs shadow scoping cleanly', () =
   assert.match(docCss, /--font-mono: "JetBrains Mono"/);
   assert.match(docCss, /html:root :is\(code, pre, kbd, samp, tt\)/);
   assert.match(docCss, /html:root \.term/);
+  assert.match(docCss, /div\[style\*="-50000px"\]\[style\*="50000px"\]/);
+  assert.match(docCss, /\.monaco-editor/);
+  assert.match(docCss, /\.CodeMirror-measure/);
+  assert.match(docCss, /\.cm-scroller/);
+  assert.match(docCss, /\.ace_text-input/);
+  assert.match(docCss, /:not\(\[style\*="bold"\], \[style\*="bold"\] \*\)/);
   assert.match(docCss, /font-weight: 500 !important;/);
   assert.match(docCss, /"calt" 1, "liga" 1, "zero" 1, "ss01" 0/);
   assert.match(docCss, /:not\(\.codicon/);

@@ -119,7 +119,54 @@ function createTestServer() {
     </div>
   </div>
 
+  <!-- Simulated Monaco CharWidthReader, editor bridge hooks, and overlay textarea editor -->
+  <div id="monaco-sim" class="monaco-editor" style="margin-top:16px;">
+    <div class="view-lines">
+      <div class="view-line"><span class="mtk1" id="monaco-view-span">class Solution { return nums[0] !== target; }</span></div>
+    </div>
+    <textarea class="inputarea" aria-label="Monaco input"></textarea>
+  </div>
+  <div id="overlay-wrap" style="position:relative;margin-top:10px;">
+    <textarea id="overlay-textarea" style="font-family: Consolas, monospace; font-size: 14px; width: 100%; height: 28px;">const edge = (x) =&gt; x !== 0;</textarea>
+    <pre id="overlay-pre" style="font-family: Consolas, monospace; font-size: 14px; margin: 0;"><code>const edge = (x) =&gt; x !== 0;</code></pre>
+  </div>
+
   <script>
+    window.__recalcCalls = { monacoOptions: 0, monacoRemeasure: 0, cm5Refresh: 0, cm6Measure: 0, aceCheck: 0 };
+    const fakeMonacoEditor = {
+      _opts: { fontFamily: 'Consolas, monospace', fontLigatures: false, fontWeight: '400' },
+      getRawOptions() { return { ...this._opts }; },
+      updateOptions(next) { Object.assign(this._opts, next); window.__recalcCalls.monacoOptions += 1; }
+    };
+    window.monaco = {
+      editor: {
+        getEditors: () => [fakeMonacoEditor],
+        remeasureFonts: () => { window.__recalcCalls.monacoRemeasure += 1; }
+      }
+    };
+    const cm5 = document.createElement('div');
+    cm5.className = 'CodeMirror';
+    cm5.CodeMirror = { refresh: () => { window.__recalcCalls.cm5Refresh += 1; } };
+    document.body.appendChild(cm5);
+
+    const cm6 = document.createElement('div');
+    cm6.className = 'cm-editor';
+    const cm6Content = document.createElement('div');
+    cm6Content.className = 'cm-content';
+    cm6Content.cmView = { view: { requestMeasure: () => { window.__recalcCalls.cm6Measure += 1; } } };
+    cm6.appendChild(cm6Content);
+    document.body.appendChild(cm6);
+
+    const ace = document.createElement('div');
+    ace.className = 'ace_editor';
+    ace.env = {
+      editor: {
+        renderer: { $fontMetrics: { checkForSizeChanges: () => { window.__recalcCalls.aceCheck += 1; } } },
+        resize: () => {}
+      }
+    };
+    document.body.appendChild(ace);
+
     const host = document.getElementById('shadow-host');
     const sr = host.attachShadow({ mode: 'open' });
     sr.innerHTML = '<div style="background:#0b0e14;padding:10px;border-radius:8px;"><code id="shadow-code" style="font-family: Menlo, monospace;">shadowRoot =&gt; JetBrains Mono</code></div>';
@@ -259,6 +306,29 @@ async function run() {
         const shadowCode = document.getElementById('shadow-host').shadowRoot.getElementById('shadow-code');
         const iframeDoc = document.getElementById('embed-frame').contentDocument;
         const iframeCode = iframeDoc ? iframeDoc.getElementById('iframe-code') : null;
+
+        // Measure Monaco-style CharWidthReader (-50000px probe) vs view-line span width
+        const probeContainer = document.createElement('div');
+        probeContainer.style.position = 'absolute';
+        probeContainer.style.top = '-50000px';
+        probeContainer.style.width = '50000px';
+        const probeInner = document.createElement('div');
+        probeInner.style.fontFamily = 'Consolas, "Courier New", monospace';
+        probeInner.style.fontSize = '14px';
+        const probeSpan = document.createElement('span');
+        const sampleLine = document.getElementById('monaco-view-span').textContent;
+        probeSpan.textContent = sampleLine;
+        probeInner.appendChild(probeSpan);
+        probeContainer.appendChild(probeInner);
+        document.body.appendChild(probeContainer);
+        const probeFont = getComputedStyle(probeSpan).fontFamily;
+        const probeWidth = probeSpan.getBoundingClientRect().width;
+        probeContainer.remove();
+
+        const viewSpan = document.getElementById('monaco-view-span');
+        viewSpan.style.fontSize = '14px';
+        const viewWidth = viewSpan.getBoundingClientRect().width;
+
         return {
           loadedFontCount: jbmFonts.length,
           styleTagCount: document.querySelectorAll('style').length,
@@ -273,7 +343,14 @@ async function run() {
           shadowCodeFont: getComputedStyle(shadowCode).fontFamily,
           iframeCodeFont: iframeCode ? getComputedStyle(iframeCode).fontFamily : null,
           iconFont: getComputedStyle(document.getElementById('icon-el')).fontFamily,
-          mathFont: getComputedStyle(document.getElementById('math-el')).fontFamily
+          mathFont: getComputedStyle(document.getElementById('math-el')).fontFamily,
+          probeFont,
+          probeVsViewDelta: Math.abs(probeWidth - viewWidth),
+          overlayTextareaFont: getComputedStyle(document.getElementById('overlay-textarea')).fontFamily,
+          overlayPreFont: getComputedStyle(document.getElementById('overlay-pre')).fontFamily,
+          overlayTextareaFeatures: getComputedStyle(document.getElementById('overlay-textarea')).fontFeatureSettings,
+          overlayPreFeatures: getComputedStyle(document.getElementById('overlay-pre')).fontFeatureSettings,
+          recalcCalls: window.__recalcCalls
         };
       })()`
     });
@@ -293,6 +370,15 @@ async function run() {
     assert.match(data.iframeCodeFont, /^"JetBrains Mono"/, 'Iframe <code> must upgrade');
     assert.match(data.iconFont, /codicon/i, 'Icon fonts must NOT be replaced');
     assert.match(data.mathFont, /KaTeX_Main/i, 'Math fonts must NOT be replaced');
+    assert.match(data.probeFont, /^"JetBrains Mono"/, 'Monaco CharWidthReader probe must measure JetBrains Mono');
+    assert.ok(data.probeVsViewDelta < 0.5, `Monaco probe vs view width delta must be < 0.5px, got ${data.probeVsViewDelta}`);
+    assert.match(data.overlayTextareaFont, /^"JetBrains Mono"/, 'Overlay <textarea> must use JetBrains Mono');
+    assert.equal(data.overlayTextareaFeatures, data.overlayPreFeatures, 'Overlay <textarea> and <pre> must share identical OpenType features');
+    assert.ok(data.recalcCalls.monacoOptions >= 1, 'Editor bridge must update Monaco options');
+    assert.ok(data.recalcCalls.monacoRemeasure >= 1, 'Editor bridge must trigger Monaco remeasureFonts');
+    assert.ok(data.recalcCalls.cm5Refresh >= 1, 'Editor bridge must refresh CodeMirror 5');
+    assert.ok(data.recalcCalls.cm6Measure >= 1, 'Editor bridge must requestMeasure on CodeMirror 6');
+    assert.ok(data.recalcCalls.aceCheck >= 1, 'Editor bridge must recalibrate Ace fontMetrics');
 
     if (SAVE_SCREENSHOTS) {
       const shot1 = await pageClient.call('Page.captureScreenshot', { format: 'png' });
