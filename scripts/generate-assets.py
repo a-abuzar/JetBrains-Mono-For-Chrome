@@ -1,4 +1,4 @@
-"""Generate crisp extension icons and Chrome Web Store promo assets."""
+"""Generate consistent extension icons and Chrome Web Store promo assets."""
 
 import os
 from pathlib import Path
@@ -15,15 +15,20 @@ TTF_CANDIDATES = [
     Path("/usr/share/fonts/truetype/jetbrains-mono"),
 ]
 
-BG_DARK = (14, 18, 27, 255)
-CARD_DARK = (17, 22, 34, 255)
-BORDER_SLATE = (48, 62, 89, 255)
-INK_WHITE = (241, 245, 249, 255)
-INK_MUTED = (148, 163, 184, 255)
-ACCENT = (255, 120, 73, 255)
-EMERALD = (34, 197, 94, 255)
-SKY = (125, 211, 252, 255)
-AMBER = (251, 191, 36, 255)
+# JetBrains New UI / Neutral Graphite + Azure Blue palette
+BG_CANVAS = (18, 19, 22, 255)       # #121316
+SURFACE = (26, 28, 34, 255)         # #1A1C22
+WELL_DARK = (13, 14, 18, 255)       # #0D0E12
+BORDER = (42, 46, 56, 255)          # #2A2E38
+BORDER_SUBTLE = (33, 36, 44, 255)   # #21242C
+INK_WHITE = (243, 244, 246, 255)    # #F3F4F6
+INK_MUTED = (156, 163, 175, 255)    # #9CA3AF
+INK_DIM = (107, 114, 128, 255)      # #6B7280
+ACCENT = (76, 139, 245, 255)        # #4C8BF5
+SYNTAX_KW = (192, 132, 252, 255)    # #C084FC
+SYNTAX_FN = (125, 211, 252, 255)    # #7DD3FC
+SYNTAX_STR = (134, 239, 172, 255)   # #86EFAC
+SYNTAX_CM = (113, 113, 122, 255)    # #71717A
 
 
 def load_font(name: str, size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
@@ -34,70 +39,47 @@ def load_font(name: str, size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageF
 
 
 def draw_icon(size: int) -> Image.Image:
-    """Render an anti-aliased extension icon with JetBrains-style geometric mark."""
-    scale = 4
+    """Render a minimal, crisp '>_ ' squircle icon matching the inline SVG mark."""
+    scale = 8 if size <= 32 else 4
     s = size * scale
     img = Image.new("RGBA", (s, s), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
 
-    pad = int(s * 0.06)
+    pad = int(s * 0.04) if size <= 32 else int(s * 0.05)
     radius = int(s * 0.22)
+    border_w = max(scale, int(s * 0.04))
+
     draw.rounded_rectangle(
         [pad, pad, s - pad - 1, s - pad - 1],
         radius=radius,
-        fill=CARD_DARK,
-        outline=BORDER_SLATE,
-        width=max(scale, int(s * 0.045)),
+        fill=SURFACE,
+        outline=BORDER,
+        width=border_w,
     )
 
-    # Top-left accent dot / terminal status indicator for larger icons
-    if size >= 32:
-        dot_r = max(2, int(s * 0.045))
-        dx = int(s * 0.23)
-        dy = int(s * 0.23)
-        draw.ellipse([dx - dot_r, dy - dot_r, dx + dot_r, dy + dot_r], fill=ACCENT)
-
-    # Crisp geometric "=>" arrow ligature + signature JetBrains-style underscore
-    stroke = max(scale * 2, int(s * 0.095))
-    # Equals bars
-    eq_x1 = int(s * 0.22)
-    eq_x2 = int(s * 0.56)
-    y_top = int(s * 0.40)
-    y_bot = int(s * 0.54)
-    draw.rounded_rectangle(
-        [eq_x1, y_top - stroke // 2, eq_x2, y_top + stroke // 2],
-        radius=stroke // 2,
-        fill=INK_WHITE,
-    )
-    draw.rounded_rectangle(
-        [eq_x1, y_bot - stroke // 2, eq_x2, y_bot + stroke // 2],
-        radius=stroke // 2,
-        fill=INK_WHITE,
-    )
-
-    # Arrowhead ">"
-    tip_x = int(s * 0.78)
-    tip_y = int(s * 0.47)
-    wing_x = int(s * 0.55)
-    wing_top = int(s * 0.29)
-    wing_bot = int(s * 0.65)
-    draw.line(
-        [(wing_x, wing_top), (tip_x, tip_y), (wing_x, wing_bot)],
-        fill=ACCENT,
-        width=stroke,
-        joint="curve",
-    )
-    # Round line caps manually for clean geometric joins
+    # Thickened slightly at small sizes so 16x16 stays razor sharp
+    stroke = int(s * (0.12 if size <= 32 else 0.105))
     cap_r = stroke // 2
-    for px, py in [(wing_x, wing_top), (tip_x, tip_y), (wing_x, wing_bot)]:
-        draw.ellipse([px - cap_r, py - cap_r, px + cap_r, py + cap_r], fill=ACCENT)
 
-    # Signature lower prompt bar "_"
-    bar_y = int(s * 0.76)
+    # Crisp ">" prompt chevron (white)
+    x_left = int(s * 0.23)
+    x_tip = int(s * 0.50)
+    y_top = int(s * 0.29)
+    y_mid = int(s * 0.48)
+    y_bot = int(s * 0.67)
+
+    draw.line([(x_left, y_top), (x_tip, y_mid), (x_left, y_bot)], fill=INK_WHITE, width=stroke)
+    for px, py in [(x_left, y_top), (x_tip, y_mid), (x_left, y_bot)]:
+        draw.ellipse([px - cap_r, py - cap_r, px + cap_r, py + cap_r], fill=INK_WHITE)
+
+    # Crisp "_" cursor bar (accent blue)
+    bar_x1 = int(s * 0.52)
+    bar_x2 = int(s * 0.78)
+    bar_y = int(s * 0.67)
     draw.rounded_rectangle(
-        [int(s * 0.22), bar_y - stroke // 2, int(s * 0.56), bar_y + stroke // 2],
-        radius=stroke // 2,
-        fill=INK_WHITE,
+        [bar_x1, bar_y - cap_r, bar_x2, bar_y + cap_r],
+        radius=cap_r,
+        fill=ACCENT,
     )
 
     return img.resize((size, size), Image.Resampling.LANCZOS)
@@ -106,105 +88,99 @@ def draw_icon(size: int) -> Image.Image:
 def draw_promo_small() -> Image.Image:
     """Create 440x280 Chrome Web Store small promotional tile (24-bit RGB)."""
     w, h = 440, 280
-    img = Image.new("RGB", (w, h), BG_DARK[:3])
+    img = Image.new("RGB", (w, h), BG_CANVAS[:3])
     draw = ImageDraw.Draw(img)
 
-    # Subtle grid accents
-    for x in range(0, w, 28):
-        draw.line([(x, 0), (x, h)], fill=(20, 26, 40), width=1)
-    for y in range(0, h, 28):
-        draw.line([(0, y), (w, y)], fill=(20, 26, 40), width=1)
+    draw.rounded_rectangle(
+        [20, 20, w - 20, h - 20],
+        radius=14,
+        fill=SURFACE[:3],
+        outline=BORDER[:3],
+        width=1,
+    )
 
-    # Badge card
-    draw.rounded_rectangle([24, 24, w - 24, h - 24], radius=16, fill=(17, 22, 34), outline=(42, 54, 79), width=2)
+    icon = draw_icon(44).convert("RGBA")
+    img.paste(icon, (40, 40), icon)
 
-    icon = draw_icon(48).convert("RGBA")
-    img.paste(icon, (44, 44), icon)
-
-    font_title = load_font("JetBrainsMono-Bold.ttf", 22)
+    font_title = load_font("JetBrainsMono-Bold.ttf", 21)
     font_sub = load_font("JetBrainsMono-Regular.ttf", 12)
-    font_code = load_font("JetBrainsMono-Medium.ttf", 14)
+    font_code = load_font("JetBrainsMono-Medium.ttf", 13)
 
-    draw.text((106, 46), "JetBrains Mono", font=font_title, fill=INK_WHITE[:3])
-    draw.text((106, 74), "for Google Chrome · MV3", font=font_sub, fill=ACCENT[:3])
+    draw.text((98, 42), "JetBrains Mono", font=font_title, fill=INK_WHITE[:3])
+    draw.text((98, 69), "for Chrome", font=font_sub, fill=INK_MUTED[:3])
 
-    # Code specimen pill
-    draw.rounded_rectangle([44, 114, w - 44, 212], radius=10, fill=(8, 11, 16), outline=(30, 41, 59), width=1)
-    draw.text((58, 128), "const mono = (code) =>", font=font_code, fill=SKY[:3])
-    draw.text((58, 152), "  code !== 0 && code >= 10;", font=font_code, fill=INK_WHITE[:3])
-    draw.text((58, 178), "// -> => === !== 0O 1lI", font=font_code, fill=AMBER[:3])
+    draw.rounded_rectangle(
+        [40, 108, w - 40, 206],
+        radius=9,
+        fill=WELL_DARK[:3],
+        outline=BORDER_SUBTLE[:3],
+        width=1,
+    )
+    draw.text((54, 123), "const mono = (code) =>", font=font_code, fill=SYNTAX_FN[:3])
+    draw.text((54, 148), "  code !== 0 && code >= 10;", font=font_code, fill=INK_WHITE[:3])
+    draw.text((54, 174), "// ->  =>  ===  !==  0O 1lI", font=font_code, fill=SYNTAX_CM[:3])
 
-    draw.text((44, 226), "Offline WOFF2 · Ligatures · Per-Site Rules", font=font_sub, fill=INK_MUTED[:3])
+    draw.text((40, 224), "Offline WOFF2 · Ligatures · Per-Site Rules", font=font_sub, fill=INK_DIM[:3])
     return img
 
 
 def draw_promo_marquee() -> Image.Image:
     """Create 1400x560 Chrome Web Store marquee promotional tile (24-bit RGB)."""
     w, h = 1400, 560
-    img = Image.new("RGB", (w, h), BG_DARK[:3])
+    img = Image.new("RGB", (w, h), BG_CANVAS[:3])
     draw = ImageDraw.Draw(img)
 
-    for x in range(0, w, 40):
-        draw.line([(x, 0), (x, h)], fill=(19, 25, 38), width=1)
-    for y in range(0, h, 40):
-        draw.line([(0, y), (w, y)], fill=(19, 25, 38), width=1)
+    icon = draw_icon(84).convert("RGBA")
+    img.paste(icon, (88, 108), icon)
 
-    icon = draw_icon(96).convert("RGBA")
-    img.paste(icon, (88, 92), icon)
+    font_h1 = load_font("JetBrainsMono-Bold.ttf", 46)
+    font_sub = load_font("JetBrainsMono-Regular.ttf", 21)
+    font_meta = load_font("JetBrainsMono-Medium.ttf", 16)
+    font_code = load_font("JetBrainsMono-Medium.ttf", 21)
+    font_cm = load_font("JetBrainsMono-Italic.ttf", 19)
 
-    font_h1 = load_font("JetBrainsMono-Bold.ttf", 48)
-    font_sub = load_font("JetBrainsMono-Regular.ttf", 22)
-    font_pill = load_font("JetBrainsMono-Medium.ttf", 17)
-    font_code = load_font("JetBrainsMono-Medium.ttf", 22)
-    font_cm = load_font("JetBrainsMono-Italic.ttf", 20)
-
-    draw.text((206, 94), "JetBrains Mono", font=font_h1, fill=INK_WHITE[:3])
-    draw.text((208, 154), "for Google Chrome", font=font_sub, fill=ACCENT[:3])
+    draw.text((192, 108), "JetBrains Mono", font=font_h1, fill=INK_WHITE[:3])
+    draw.text((194, 166), "for Google Chrome", font=font_sub, fill=ACCENT[:3])
     draw.text(
-        (88, 224),
-        "Upgrade every monospace block, code snippet,\nand online editor on the web to JetBrains Mono.",
+        (88, 232),
+        "Replace monospace and code fonts across\nwebsites and editors with JetBrains Mono.",
         font=font_sub,
         fill=INK_MUTED[:3],
         spacing=10,
     )
 
-    pills = ["Manifest V3", "Zero Network Calls", "Coding Ligatures", "Shadow DOM Ready"]
-    px = 88
-    py = 336
-    max_left_x = 690
-    for label in pills:
-        bbox = draw.textbbox((0, 0), label, font=font_pill)
-        pw = bbox[2] - bbox[0] + 28
-        if px + pw > max_left_x:
-            px = 88
-            py += 50
-        draw.rounded_rectangle([px, py, px + pw, py + 38], radius=19, fill=(23, 30, 46), outline=(50, 64, 90), width=1)
-        draw.text((px + 14, py + 8), label, font=font_pill, fill=INK_WHITE[:3])
-        px += pw + 12
+    highlights = [
+        "All 16 offline WOFF2 weights",
+        "Monaco, CodeMirror & Ace cursor calibration",
+        "Coding ligatures & per-site rules",
+    ]
+    hy = 344
+    for item in highlights:
+        draw.ellipse([90, hy + 7, 98, hy + 15], fill=ACCENT[:3])
+        draw.text((112, hy), item, font=font_meta, fill=INK_MUTED[:3])
+        hy += 34
 
-    # Right showcase code card
-    card = [740, 82, 1312, 478]
-    draw.rounded_rectangle(card, radius=18, fill=(11, 15, 24), outline=(50, 64, 90), width=2)
-    draw.ellipse([770, 108, 784, 122], fill=(248, 113, 113))
-    draw.ellipse([794, 108, 808, 122], fill=(251, 191, 36))
-    draw.ellipse([818, 108, 832, 122], fill=EMERALD[:3])
-    draw.text((854, 104), "jetbrains-mono.css", font=font_pill, fill=INK_MUTED[:3])
-    draw.line([(740, 142), (1312, 142)], fill=(34, 43, 61), width=1)
+    # Clean right showcase code window
+    card = [740, 86, 1312, 474]
+    draw.rounded_rectangle(card, radius=14, fill=SURFACE[:3], outline=BORDER[:3], width=1)
+    draw.line([(740, 136), (1312, 136)], fill=BORDER_SUBTLE[:3], width=1)
+    draw.text((766, 102), "editor.ts — JetBrains Mono", font=font_meta, fill=INK_MUTED[:3])
+
+    draw.rounded_rectangle([760, 152, 1292, 454], radius=10, fill=WELL_DARK[:3], outline=BORDER_SUBTLE[:3], width=1)
 
     lines = [
-        ("// Crisp developer typography everywhere", font_cm, (100, 116, 139)),
-        ("const applyFont = (el) => {", font_code, SKY[:3]),
-        ("  if (el !== null && el >= 0) {", font_code, INK_WHITE[:3]),
-        ('    return "JetBrains Mono";', font_code, (167, 243, 208)),
+        ("// Crisp code typography across every site", font_cm, SYNTAX_CM[:3]),
+        ("const applyFont = (node: Element) => {", font_code, SYNTAX_KW[:3]),
+        ("  if (node !== null && count >= 1) {", font_code, INK_WHITE[:3]),
+        ('    return "JetBrains Mono";', font_code, SYNTAX_STR[:3]),
         ("  }", font_code, INK_WHITE[:3]),
-        ("};", font_code, SKY[:3]),
-        ("", font_code, INK_WHITE[:3]),
-        ("/* ->  =>  ===  !==  <=  >=  0O  1lI */", font_code, ACCENT[:3]),
+        ("};", font_code, SYNTAX_KW[:3]),
+        ("/* ->  =>  ===  !==  <=  >=  0O 1lI */", font_code, SYNTAX_FN[:3]),
     ]
-    ly = 166
+    ly = 174
     for text, fnt, col in lines:
-        draw.text((772, ly), text, font=fnt, fill=col)
-        ly += 36
+        draw.text((782, ly), text, font=fnt, fill=col)
+        ly += 38
 
     return img
 
@@ -217,38 +193,37 @@ def frame_popup_screenshot() -> None:
     if not raw_path.exists():
         return
 
-    canvas = Image.new("RGB", (1280, 800), BG_DARK[:3])
+    canvas = Image.new("RGB", (1280, 800), BG_CANVAS[:3])
     draw = ImageDraw.Draw(canvas)
-    for x in range(0, 1280, 40):
-        draw.line([(x, 0), (x, 800)], fill=(19, 25, 38), width=1)
-    for y in range(0, 800, 40):
-        draw.line([(0, y), (1280, y)], fill=(19, 25, 38), width=1)
 
-    font_h1 = load_font("JetBrainsMono-Bold.ttf", 38)
-    font_sub = load_font("JetBrainsMono-Regular.ttf", 19)
-    draw.text((92, 220), "Instant Popup Controls", font=font_h1, fill=INK_WHITE[:3])
+    icon = draw_icon(56).convert("RGBA")
+    canvas.paste(icon, (96, 224), icon)
+
+    font_h1 = load_font("JetBrainsMono-Bold.ttf", 34)
+    font_sub = load_font("JetBrainsMono-Regular.ttf", 18)
+    draw.text((96, 304), "Quick Popup Controls", font=font_h1, fill=INK_WHITE[:3])
     draw.text(
-        (92, 286),
-        "• Pause or resume any domain in one click\n"
-        "• Toggle coding ligatures & slashed zero live\n"
-        "• Tune base weight with real-time specimen",
+        (96, 366),
+        "Pause or allow any domain in one click\n"
+        "Toggle ligatures & slashed zero live\n"
+        "Preview OpenType changes immediately",
         font=font_sub,
         fill=INK_MUTED[:3],
         spacing=16,
     )
 
     popup = Image.open(raw_path).convert("RGB")
-    target_h = 660
+    target_h = 640
     target_w = int(popup.width * (target_h / popup.height))
     popup_resized = popup.resize((target_w, target_h), Image.Resampling.LANCZOS)
 
-    px = 1280 - target_w - 110
+    px = 1280 - target_w - 116
     py = (800 - target_h) // 2
     draw.rounded_rectangle(
-        [px - 2, py - 2, px + target_w + 2, py + target_h + 2],
-        radius=12,
-        outline=(60, 76, 108),
-        width=2,
+        [px - 1, py - 1, px + target_w + 1, py + target_h + 1],
+        radius=10,
+        outline=BORDER[:3],
+        width=1,
     )
     canvas.paste(popup_resized, (px, py))
     canvas.save(out_path, format="PNG")
@@ -266,7 +241,7 @@ def main() -> None:
     draw_promo_small().save(STORE_DIR / "promo-small-440x280.png", format="PNG")
     draw_promo_marquee().save(STORE_DIR / "promo-marquee-1400x560.png", format="PNG")
     frame_popup_screenshot()
-    print("Generated icons and Chrome Web Store promotional tiles.")
+    print("Generated consistent icons and Chrome Web Store promotional tiles.")
 
 
 if __name__ == "__main__":
