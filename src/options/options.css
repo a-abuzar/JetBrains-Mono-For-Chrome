@@ -34,6 +34,20 @@ body {
   min-height: 100vh;
 }
 
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #080B10;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2A354D;
+  border-radius: 4px;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -558,7 +572,7 @@ textarea:focus-visible {
   border: 1px solid #1C2538;
   border-radius: 9px;
   font-family: var(--font-mono);
-  font-size: 12.5px;
+  font-size: 12px;
   line-height: 1.65;
   overflow-x: auto;
   min-height: 170px;

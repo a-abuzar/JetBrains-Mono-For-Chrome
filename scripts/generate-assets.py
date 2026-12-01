@@ -209,6 +209,52 @@ def draw_promo_marquee() -> Image.Image:
     return img
 
 
+def frame_popup_screenshot() -> None:
+    """Frame raw popup capture on a 1280x800 Chrome Web Store canvas."""
+    shots_dir = STORE_DIR / "screenshots"
+    raw_path = shots_dir / "03-popup-controls-raw.png"
+    out_path = shots_dir / "03-popup-controls.png"
+    if not raw_path.exists():
+        return
+
+    canvas = Image.new("RGB", (1280, 800), BG_DARK[:3])
+    draw = ImageDraw.Draw(canvas)
+    for x in range(0, 1280, 40):
+        draw.line([(x, 0), (x, 800)], fill=(19, 25, 38), width=1)
+    for y in range(0, 800, 40):
+        draw.line([(0, y), (1280, y)], fill=(19, 25, 38), width=1)
+
+    font_h1 = load_font("JetBrainsMono-Bold.ttf", 38)
+    font_sub = load_font("JetBrainsMono-Regular.ttf", 19)
+    draw.text((92, 220), "Instant Popup Controls", font=font_h1, fill=INK_WHITE[:3])
+    draw.text(
+        (92, 286),
+        "• Pause or resume any domain in one click\n"
+        "• Toggle coding ligatures & slashed zero live\n"
+        "• Tune base weight with real-time specimen",
+        font=font_sub,
+        fill=INK_MUTED[:3],
+        spacing=16,
+    )
+
+    popup = Image.open(raw_path).convert("RGB")
+    target_h = 660
+    target_w = int(popup.width * (target_h / popup.height))
+    popup_resized = popup.resize((target_w, target_h), Image.Resampling.LANCZOS)
+
+    px = 1280 - target_w - 110
+    py = (800 - target_h) // 2
+    draw.rounded_rectangle(
+        [px - 2, py - 2, px + target_w + 2, py + target_h + 2],
+        radius=12,
+        outline=(60, 76, 108),
+        width=2,
+    )
+    canvas.paste(popup_resized, (px, py))
+    canvas.save(out_path, format="PNG")
+    raw_path.unlink(missing_ok=True)
+
+
 def main() -> None:
     ICONS_DIR.mkdir(parents=True, exist_ok=True)
     STORE_DIR.mkdir(parents=True, exist_ok=True)
@@ -219,6 +265,7 @@ def main() -> None:
 
     draw_promo_small().save(STORE_DIR / "promo-small-440x280.png", format="PNG")
     draw_promo_marquee().save(STORE_DIR / "promo-marquee-1400x560.png", format="PNG")
+    frame_popup_screenshot()
     print("Generated icons and Chrome Web Store promotional tiles.")
 
 
