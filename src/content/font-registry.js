@@ -35,9 +35,29 @@
     }).join('\n');
   }
 
+  function resolveExtensionUrl(file) {
+    if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.getURL) {
+      return chrome.runtime.getURL(file);
+    }
+    return `../../${file}`;
+  }
+
+  function attachDocumentFonts(doc = document) {
+    try {
+      const sheet = new CSSStyleSheet();
+      sheet.replaceSync(buildFontFaceCss(resolveExtensionUrl));
+      doc.adoptedStyleSheets = [...doc.adoptedStyleSheets, sheet];
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   const api = {
     FONT_FACES,
-    buildFontFaceCss
+    buildFontFaceCss,
+    resolveExtensionUrl,
+    attachDocumentFonts
   };
 
   root.JBMFontRegistry = api;

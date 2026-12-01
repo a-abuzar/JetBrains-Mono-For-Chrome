@@ -26,21 +26,6 @@
   let activeTabId = null;
   let toastTimer = null;
 
-  function loadExtensionFonts() {
-    try {
-      const resolveUrl = (file) =>
-        typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.getURL
-          ? chrome.runtime.getURL(file)
-          : `../../${file}`;
-
-      const sheet = new CSSStyleSheet();
-      sheet.replaceSync(fontRegistry.buildFontFaceCss(resolveUrl));
-      document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
-    } catch {
-      // Non-critical fallback
-    }
-  }
-
   function showSavedToast(label = 'Saved') {
     els.saveToast.textContent = label;
     els.saveToast.classList.add('visible');
@@ -209,7 +194,7 @@
   }
 
   async function init() {
-    loadExtensionFonts();
+    fontRegistry.attachDocumentFonts(document);
     bindEvents();
 
     const [settings, diag] = await Promise.all([
