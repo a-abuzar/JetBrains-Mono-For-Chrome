@@ -22,7 +22,9 @@
 
   let docSheet = null;
   let shadowSheet = null;
+  let preloadFontSheet = null;
   let fallbackStyleEl = null;
+  const loadedWeightKeys = new Set();
 
   let docObserver = null;
   const observedShadowRoots = new WeakSet();
@@ -30,8 +32,54 @@
   const pendingRoots = new Set();
   let scanFrameId = null;
 
+  const BRIDGE_SYNC_EVENT = 'jbm-chrome:sync';
+  const BRIDGE_READY_EVENT = 'jbm-chrome:bridge-ready';
+
   function resolveExtensionAsset(path) {
     return chrome.runtime.getURL(path);
+  }
+
+  function warmCoreFontWeights(extraWeight) {
+    if (!fontFaceCss) {
+      fontFaceCss = fontRegistry.buildFontFaceCss(resolveExtensionAsset);
+    }
+    if (!docSheet || !document.adoptedStyleSheets.includes(docSheet)) {
+      try {
+        if (!preloadFontSheet) {
+          preloadFontSheet = new CSSStyleSheet();
+          preloadFontSheet.replaceSync(fontFaceCss);
+        }
+        attachSheetToTarget(document, preloadFontSheet);
+      } catch {
+        // Ignore if adoptedStyleSheets is unavailable
+      }
+    }
+
+    if (!document.fonts || typeof document.fonts.load !== 'function') {
+      return Promise.resolve();
+    }
+
+    const descriptors = ['400', '700', 'italic 400', 'italic 700'];
+    if (extraWeight && extraWeight !== 'auto') {
+      descriptors.push(extraWeight, `italic ${extraWeight}`);
+    }
+
+    const pending = [];
+    for (const desc of descriptors) {
+      if (loadedWeightKeys.has(desc)) continue;
+      loadedWeightKeys.add(desc);
+      pending.push(document.fonts.load(`${desc} 14px "${core.FONT_FAMILY_NAME}"`));
+    }
+    return pending.length > 0 ? Promise.allSettled(pending) : Promise.resolve();
+  }
+
+  function syncEditorBridge() {
+    const detail = JSON.stringify({
+      active: isCurrentlyActive,
+      ligatures: currentSettings.ligatures,
+      fontWeight: currentSettings.fontWeight
+    });
+    document.dispatchEvent(new CustomEvent(BRIDGE_SYNC_EVENT, { detail }));
   }
 
   function getEffectiveHostname() {
@@ -122,6 +170,9 @@
     if (canUseAdopted && attachSheetToTarget(document, docSheet)) {
       docSheet.replaceSync(docCss);
       shadowSheet.replaceSync(shadowCss);
+      if (preloadFontSheet) {
+        detachSheetFromTarget(document, preloadFontSheet);
+      }
       for (const ref of shadowRootRefs) {
         const sr = ref.deref();
         if (sr) {
@@ -401,21 +452,37 @@
     isCurrentlyActive = shouldBeActive;
 
     if (shouldBeActive) {
+      const ready = warmCoreFontWeights(currentSettings.fontWeight);
       applyStylesheets(currentSettings);
       startObserver();
       if (document.documentElement) {
         enqueueScan(document.documentElement);
       }
+      syncEditorBridge();
+      ready.then(() => {
+        if (isCurrentlyActive) syncEditorBridge();
+      });
     } else {
       stopObserver();
+      if (preloadFontSheet) {
+        detachSheetFromTarget(document, preloadFontSheet);
+      }
       clearStylesheets();
       clearAllDomMarkers();
+      syncEditorBridge();
     }
 
     notifyBackgroundStatus(shouldBeActive, hostname, currentSettings);
   }
 
   function bootstrap() {
+    // Begin loading core WOFF2 faces immediately so code editors measure JetBrains Mono on mount
+    warmCoreFontWeights();
+
+    document.addEventListener(BRIDGE_READY_EVENT, () => {
+      syncEditorBridge();
+    });
+
     storage.getSettings().then((settings) => {
       applySettings(settings);
     });

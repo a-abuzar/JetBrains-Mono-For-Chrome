@@ -38,9 +38,17 @@
       `${scope} :is(code, pre, kbd, samp, tt)${ICON_EXCLUDE_PSEUDO}`,
       `${scope} :is(pre[class*="language-"], code[class*="language-"], .hljs, .prism-code, .shiki)${ICON_EXCLUDE_PSEUDO}`,
       `${scope} :is(.blob-code, .blob-code-inner, .react-code-lines, .react-file-line)${ICON_EXCLUDE_PSEUDO}`,
-      `${scope} :is(.monaco-editor .view-lines, .monaco-editor .view-line, .cm-editor .cm-content, .cm-editor .cm-line, .CodeMirror, .CodeMirror-lines, .ace_editor, .ace_content)${ICON_EXCLUDE_PSEUDO}`,
+      `${scope} :is(.monaco-editor, .monaco-editor .view-lines, .monaco-editor .view-line, .monaco-editor .inputarea, .cm-editor, .cm-editor .cm-scroller, .cm-editor .cm-content, .cm-editor .cm-line, .CodeMirror, .CodeMirror-lines, .CodeMirror-measure, .ace_editor, .ace_content, .ace_text-input, .xterm, .xterm-rows, .xterm-char-measure-element)${ICON_EXCLUDE_PSEUDO}`,
       `${scope} [data-jbm-mono="1"]${ICON_EXCLUDE_PSEUDO}`
     ];
+
+    if (!isShadow) {
+      // Monaco's DomCharWidthReader mounts a temporary off-screen probe container directly on document.body
+      selectors.push(
+        'html:root div[style*="-50000px"][style*="50000px"]',
+        'html:root div[style*="-50000px"][style*="50000px"] :is(div, span)'
+      );
+    }
 
     for (const sel of customSelectors) {
       selectors.push(`${scope} ${sel}`);
@@ -62,18 +70,23 @@
 
     const selectors = buildSelectors(cfg.customSelectors, isShadow);
 
-    const weightLine = cfg.fontWeight !== 'auto'
-      ? `  font-weight: ${cfg.fontWeight} !important;`
-      : '';
-
     const rulesBlock = [
       `${selectors.join(',\n')} {`,
       `  font-family: ${fontStack} !important;`,
       `  font-variant-ligatures: ${ligaturesValue} !important;`,
       `  font-feature-settings: ${featureSettings} !important;`,
-      weightLine,
       '}'
-    ].filter(Boolean).join('\n');
+    ].join('\n');
+
+    let weightBlock = '';
+    if (cfg.fontWeight !== 'auto') {
+      const weightSelectors = selectors.map((sel) => `${sel}:not([style*="bold"], [style*="bold"] *)`);
+      weightBlock = [
+        `${weightSelectors.join(',\n')} {`,
+        `  font-weight: ${cfg.fontWeight} !important;`,
+        '}'
+      ].join('\n');
+    }
 
     // Keep child code tokens inheriting JetBrains Mono ligatures cleanly without overriding icon fonts
     const tokenFeatureBlock = [
@@ -89,6 +102,7 @@
       varOverrides,
       '}',
       rulesBlock,
+      weightBlock,
       tokenFeatureBlock
     ].filter(Boolean).join('\n\n');
   }

@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "JetBrains Mono for Chrome",
   "short_name": "JetBrains Mono",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Replace monospace and code font families across websites with JetBrains Mono, with coding ligatures and per-site controls.",
   "homepage_url": "https://github.com/a-abuzar/JetBrains-Mono-For-Chrome",
   "icons": {
@@ -28,6 +28,18 @@
     "service_worker": "src/background/service-worker.js"
   },
   "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "src/content/editor-bridge.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true,
+      "world": "MAIN"
+    },
     {
       "matches": [
         "http://*/*",
