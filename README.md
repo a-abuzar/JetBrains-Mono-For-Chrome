@@ -7,10 +7,10 @@
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/Manifest-V3-FF7849?style=flat-square" alt="Manifest V3" />
-    <img src="https://img.shields.io/badge/Fonts-Bundled_Offline_(v2.304)-22C55E?style=flat-square" alt="Offline Bundled Fonts" />
-    <img src="https://img.shields.io/badge/Privacy-Zero_Data_Collection-38BDF8?style=flat-square" alt="Zero Data Collection" />
-    <img src="https://img.shields.io/badge/License-MIT_%2B_OFL--1.1-94A3B8?style=flat-square" alt="MIT and OFL-1.1" />
+    <img src="https://img.shields.io/badge/Manifest-V3-4C8BF5?style=flat-square" alt="Manifest V3" />
+    <img src="https://img.shields.io/badge/Fonts-Bundled_Offline_(v2.304)-34D399?style=flat-square" alt="Offline Bundled Fonts" />
+    <img src="https://img.shields.io/badge/Privacy-Zero_Data_Collection-7DD3FC?style=flat-square" alt="Zero Data Collection" />
+    <img src="https://img.shields.io/badge/License-MIT_%2B_OFL--1.1-9CA3AF?style=flat-square" alt="MIT and OFL-1.1" />
   </p>
 </div>
 
@@ -71,7 +71,7 @@ Requires Node.js 20+ and Python 3:
 npm run build
 ```
 
-This validates `manifest.json`, builds `dist/unpacked/`, and outputs the upload-ready archive at `dist/jetbrains-mono-for-chrome-v1.0.1.zip`.
+This validates `manifest.json`, builds `dist/unpacked/`, and outputs the upload-ready archive at `dist/jetbrains-mono-for-chrome-v1.0.2.zip`.
 
 ---
 

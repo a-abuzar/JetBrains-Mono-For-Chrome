@@ -1,6 +1,6 @@
 {
   "name": "jetbrains-mono-for-chrome",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Manifest V3 Chrome extension that replaces monospace and code font families across web pages with JetBrains Mono.",
   "license": "MIT",
   "repository": {

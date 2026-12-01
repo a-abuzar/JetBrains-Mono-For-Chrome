@@ -10,7 +10,7 @@ Build the clean store-ready archive (with `manifest.json` at root):
 npm run build
 ```
 
-Upload: `dist/jetbrains-mono-for-chrome-v1.0.1.zip`
+Upload: `dist/jetbrains-mono-for-chrome-v1.0.2.zip`
 
 ## 2. Store Listing Copy
 
