@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JetBrains Mono for Chrome — Workbench</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div class="hero-left">
+        <span class="hero-mark" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+            <rect x="2" y="2" width="20" height="20" rx="5" fill="#161C2B" stroke="#FF7849" stroke-width="1.5"/>
+            <path d="M8.5 8.5L5.5 12L8.5 15.5M15.5 8.5L18.5 12L15.5 15.5M13.2 7.5L10.8 16.5" stroke="#F1F5F9" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <div>
+          <h1>JetBrains Mono <span class="badge">v1.0.0 · MV3</span></h1>
+          <p class="subtitle">Offline monospace &amp; code typeface replacement across the web with OpenType tuning and per-site rules.</p>
+        </div>
+      </div>
+
+      <div class="hero-status">
+        <span id="status-message" class="status-msg" aria-live="polite">All changes saved locally &amp; synced</span>
+        <label class="switch" aria-label="Enable extension globally">
+          <input id="opt-enabled" type="checkbox" role="switch">
+          <span class="switch-track"><span class="switch-thumb"></span></span>
+        </label>
+      </div>
+    </header>
+
+    <main class="workbench">
+      <div class="col-controls">
+        <section class="panel" aria-labelledby="heading-opentype">
+          <div class="panel-head">
+            <h2 id="heading-opentype">Typography &amp; OpenType Features</h2>
+            <p>Applied immediately to open tabs without page reloads.</p>
+          </div>
+
+          <div class="option-list">
+            <div class="option-row">
+              <div class="option-copy">
+                <label for="opt-ligatures" class="option-title">Coding Ligatures (<code>calt</code>, <code>liga</code>)</label>
+                <p class="option-desc">Combines multi-character operators such as <code>-&gt;</code>, <code>=&gt;</code>, <code>!==</code>, <code>===</code>, and <code>&gt;=</code> into unified glyphs.</p>
+              </div>
+              <label class="switch switch-sm">
+                <input id="opt-ligatures" type="checkbox" role="switch">
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+              </label>
+            </div>
+
+            <div class="option-row">
+              <div class="option-copy">
+                <label for="opt-zero" class="option-title">Slashed Zero (<code>zero</code>)</label>
+                <p class="option-desc">Renders <code>0</code> with a crisp internal slash to eliminate confusion with uppercase <code>O</code>.</p>
+              </div>
+              <label class="switch switch-sm">
+                <input id="opt-zero" type="checkbox" role="switch">
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+              </label>
+            </div>
+
+            <div class="option-row">
+              <div class="option-copy">
+                <label for="opt-ss01" class="option-title">Classic Construction (<code>ss01</code>)</label>
+                <p class="option-desc">Switches lowercase <code>l</code>, <code>f</code>, <code>r</code>, <code>y</code>, and <code>u</code> to neutral proportions for long-form technical reading.</p>
+              </div>
+              <label class="switch switch-sm">
+                <input id="opt-ss01" type="checkbox" role="switch">
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+              </label>
+            </div>
+
+            <div class="option-row">
+              <div class="option-copy">
+                <label for="opt-force-mono" class="option-title">Adaptive Monospace Detection</label>
+                <p class="option-desc">Scans computed styles and Shadow DOMs to catch utility classes like <code>.font-mono</code> or <code>div</code> code blocks while preserving icon fonts and math formulas.</p>
+              </div>
+              <label class="switch switch-sm">
+                <input id="opt-force-mono" type="checkbox" role="switch">
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="weight-section">
+            <div class="weight-top">
+              <span class="option-title">Base Font Weight</span>
+              <span class="option-desc">Choose <code>Auto</code> to preserve site weights (recommended), or lock a base weight.</span>
+            </div>
+            <div class="segmented" role="group" aria-label="Base font weight">
+              <button type="button" class="seg-btn" data-weight="auto">Auto</button>
+              <button type="button" class="seg-btn" data-weight="300">300 Light</button>
+              <button type="button" class="seg-btn" data-weight="400">400 Regular</button>
+              <button type="button" class="seg-btn" data-weight="500">500 Medium</button>
+              <button type="button" class="seg-btn" data-weight="600">600 SemiBold</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="heading-sites">
+          <div class="panel-head">
+            <h2 id="heading-sites">Site Rules</h2>
+            <p>Control whether JetBrains Mono runs everywhere except exclusions, or only on explicit domains.</p>
+          </div>
+
+          <div class="mode-toggle" role="group" aria-label="Site filtering mode">
+            <button type="button" class="mode-btn" data-site-mode="exclude">
+              <strong>Exclude Mode</strong>
+              <span>Run on all sites except the list below</span>
+            </button>
+            <button type="button" class="mode-btn" data-site-mode="include">
+              <strong>Allowlist Mode</strong>
+              <span>Run only on the sites listed below</span>
+            </button>
+          </div>
+
+          <form id="site-form" class="domain-form" novalidate>
+            <label for="site-input" class="sr-only">Domain or wildcard pattern</label>
+            <input
+              id="site-input"
+              type="text"
+              placeholder="e.g. github.com or *.internal.dev"
+              autocomplete="off"
+              spellcheck="false"
+            >
+            <button type="submit" class="btn-primary">Add Site</button>
+          </form>
+          <p id="site-error" class="field-error" role="alert" hidden></p>
+
+          <div id="site-chips" class="chip-list" aria-live="polite"></div>
+        </section>
+
+        <section class="panel" aria-labelledby="heading-selectors">
+          <div class="panel-head">
+            <h2 id="heading-selectors">Custom CSS Selectors</h2>
+            <p>Optional selectors (one per line or comma-separated) for custom web apps that style code without monospace fallbacks.</p>
+          </div>
+
+          <label for="custom-selectors" class="sr-only">Custom CSS selectors</label>
+          <textarea
+            id="custom-selectors"
+            class="code-input"
+            rows="3"
+            placeholder=".terminal-line, [data-code-viewer]"
+            spellcheck="false"
+          ></textarea>
+          <div class="selector-actions">
+            <span id="selector-feedback" class="selector-hint">Invalid CSS selectors are safely ignored.</span>
+            <button id="save-selectors-btn" type="button" class="btn-secondary">Apply Selectors</button>
+          </div>
+        </section>
+
+        <section class="panel panel-compact" aria-labelledby="heading-backup">
+          <div class="panel-head">
+            <h2 id="heading-backup">Configuration Backup</h2>
+            <p>Export or import preferences as JSON, or restore clean defaults.</p>
+          </div>
+          <div class="backup-actions">
+            <button id="export-btn" type="button" class="btn-secondary">Export JSON</button>
+            <label class="btn-secondary file-btn">
+              Import JSON
+              <input id="import-input" type="file" accept="application/json,.json" hidden>
+            </label>
+            <button id="reset-btn" type="button" class="btn-danger">Reset Defaults</button>
+          </div>
+        </section>
+      </div>
+
+      <aside class="col-preview">
+        <div class="sticky-stack">
+          <section class="panel preview-panel" aria-labelledby="heading-playground">
+            <div class="preview-header">
+              <div>
+                <h2 id="heading-playground">Live Typography Lab</h2>
+                <span id="feature-css-tag" class="feature-code">font-feature-settings: "calt" 1, "liga" 1, "zero" 0, "ss01" 0</span>
+              </div>
+            </div>
+
+            <div class="tab-bar" role="tablist" aria-label="Code language specimens">
+              <button type="button" class="tab-btn" role="tab" data-sample="ts" aria-selected="true">TypeScript</button>
+              <button type="button" class="tab-btn" role="tab" data-sample="rust" aria-selected="false">Rust</button>
+              <button type="button" class="tab-btn" role="tab" data-sample="css" aria-selected="false">CSS</button>
+              <button type="button" class="tab-btn" role="tab" data-sample="ligatures" aria-selected="false">Ligatures</button>
+            </div>
+
+            <pre id="playground-pre" class="playground-pre"><code id="playground-code"></code></pre>
+
+            <div class="scratchpad-wrap">
+              <label for="scratchpad" class="scratchpad-label">Interactive Scratchpad (type to test glyphs)</label>
+              <textarea
+                id="scratchpad"
+                class="scratchpad"
+                rows="3"
+                spellcheck="false"
+              >const pipeline = (x) => x !== 0 && x >= 100 ? [x -> "ok"] : null;</textarea>
+            </div>
+          </section>
+
+          <section class="panel info-panel" aria-label="Privacy and licensing">
+            <h3>Offline &amp; Open Source</h3>
+            <p>All 16 JetBrains Mono v2.304 WOFF2 weights are bundled directly inside this extension. Zero network requests, zero analytics, and zero data leaves your browser.</p>
+            <p class="license-note">Extension code licensed under MIT. Font software licensed under SIL Open Font License 1.1 (<code>OFL.txt</code>).</p>
+          </section>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="../shared/jbm-core.js"></script>
+  <script src="../shared/storage.js"></script>
+  <script src="../content/font-registry.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>
