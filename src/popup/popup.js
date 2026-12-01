@@ -196,7 +196,7 @@
 
   async function init() {
     if (els.versionTag && typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.getManifest) {
-      els.versionTag.textContent = `MV3 · v${chrome.runtime.getManifest().version}`;
+      els.versionTag.textContent = `v${chrome.runtime.getManifest().version}`;
     }
     fontRegistry.attachDocumentFonts(document);
     bindEvents();

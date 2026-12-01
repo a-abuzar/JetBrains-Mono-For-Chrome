@@ -336,7 +336,7 @@
 
   async function init() {
     if (els.versionBadge && typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.getManifest) {
-      els.versionBadge.textContent = `v${chrome.runtime.getManifest().version} · MV3`;
+      els.versionBadge.textContent = `v${chrome.runtime.getManifest().version}`;
     }
     fontRegistry.attachDocumentFonts(document);
     renderSampleTokens();

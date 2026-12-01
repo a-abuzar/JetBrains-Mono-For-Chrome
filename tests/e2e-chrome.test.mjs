@@ -423,8 +423,8 @@ async function run() {
 
     // Verify Popup page renders cleanly and test disabling via Popup UI!
     await pageClient.call('Emulation.setDeviceMetricsOverride', {
-      width: 384,
-      height: 520,
+      width: 368,
+      height: 468,
       deviceScaleFactor: 2,
       mobile: false
     });
