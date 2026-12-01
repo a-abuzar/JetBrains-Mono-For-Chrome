@@ -6,6 +6,7 @@
   const fontRegistry = globalThis.JBMFontRegistry;
 
   const els = {
+    versionTag: document.getElementById('version-tag'),
     globalEnabled: document.getElementById('global-enabled'),
     statusDot: document.getElementById('status-dot'),
     siteHostname: document.getElementById('site-hostname'),
@@ -194,6 +195,9 @@
   }
 
   async function init() {
+    if (els.versionTag && typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.getManifest) {
+      els.versionTag.textContent = `MV3 · v${chrome.runtime.getManifest().version}`;
+    }
     fontRegistry.attachDocumentFonts(document);
     bindEvents();
 

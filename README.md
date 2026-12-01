@@ -71,7 +71,7 @@ Requires Node.js 20+ and Python 3:
 npm run build
 ```
 
-This validates `manifest.json`, builds `dist/unpacked/`, and outputs the upload-ready archive at `dist/jetbrains-mono-for-chrome-v1.0.0.zip`.
+This validates `manifest.json`, builds `dist/unpacked/`, and outputs the upload-ready archive at `dist/jetbrains-mono-for-chrome-v1.0.1.zip`.
 
 ---
 
@@ -89,6 +89,7 @@ This validates `manifest.json`, builds `dist/unpacked/`, and outputs the upload-
 │   ├── background/
 │   │   └── service-worker.js       # MV3 initialization & per-tab paused/off badge state
 │   ├── content/
+│   │   ├── editor-bridge.js        # MAIN-world recalibration for Monaco, CodeMirror & Ace
 │   │   ├── font-registry.js        # Shared @font-face declarations for all 16 weights
 │   │   ├── style-builder.js        # Scoped CSS & OpenType rule builder (Light + Shadow DOM)
 │   │   └── content.js              # document_start injector & batched MutationObserver

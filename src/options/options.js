@@ -102,6 +102,7 @@
   };
 
   const els = {
+    versionBadge: document.getElementById('version-badge'),
     enabled: document.getElementById('opt-enabled'),
     ligatures: document.getElementById('opt-ligatures'),
     zero: document.getElementById('opt-zero'),
@@ -334,6 +335,9 @@
   }
 
   async function init() {
+    if (els.versionBadge && typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.getManifest) {
+      els.versionBadge.textContent = `v${chrome.runtime.getManifest().version} · MV3`;
+    }
     fontRegistry.attachDocumentFonts(document);
     renderSampleTokens();
     bindEvents();
